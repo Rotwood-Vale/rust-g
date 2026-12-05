@@ -51,7 +51,7 @@ serde = { version = "1.0", optional = true, features = ["derive"] }
 serde_json = { version = "1.0", optional = true, features = ["preserve_order"] }
 serde_repr = { version = "0.1", optional = true }
 once_cell = { version = "1.21", optional = true }
-mysql_async = { version = "0.36.2", optional = true, default-features = false }
+mysql_async = { version = "0.37.1", optional = true, default-features = false }
 tokio = { version = "1", optional = true, features = ["rt", "rt-multi-thread", "net", "time", "sync", "macros"] }
 rusqlite = { version = "0.42", optional = true, default-features = false, features = ["bundled"] }
 dashmap = { version = "6.2", optional = true, features = ["rayon", "serde"] }
