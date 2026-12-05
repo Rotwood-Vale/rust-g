@@ -68,16 +68,30 @@ pub enum Error {
     #[cfg(feature = "hash")]
     #[error("TOTP may not be more than 8 digits.")]
     BadDigits,
-    #[cfg(feature = "iconforge")]
-    #[error("IconForge error: {0}")]
-    IconForge(String),
     #[cfg(feature = "dice")]
     #[error(transparent)]
     DiceRoll(#[from] caith::RollError),
     #[error(transparent)]
     Formatting(#[from] std::fmt::Error),
+    #[cfg(feature = "dmi")]
     #[error(transparent)]
     Dmi(#[from] dmi::error::DmiError),
+    #[cfg(feature = "ed25519")]
+    #[error(transparent)]
+    Base64Decode(#[from] base64::DecodeError),
+    #[cfg(feature = "ed25519")]
+    #[error(transparent)]
+    Ed25519(#[from] ed25519_dalek::SignatureError),
+    #[cfg(feature = "ed25519")]
+    #[error("Invalid ed25519 {kind} length: expected {expected} bytes, got {actual}.")]
+    InvalidEd25519Length {
+        kind: &'static str,
+        expected: usize,
+        actual: usize,
+    },
+    #[cfg(feature = "log")]
+    #[error("Unknown timezone: {0}")]
+    InvalidTimezone(String),
     #[error("Panic during function execution: {0}")]
     Panic(String),
 }

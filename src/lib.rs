@@ -1,4 +1,4 @@
-// #![forbid(unsafe_op_in_unsafe_fn)] - see github.com/rust-lang/rust/issues/121483
+#![forbid(unsafe_op_in_unsafe_fn)]
 #![cfg_attr(
     all(windows, not(all(target_vendor = "pc", target_env = "msvc"))),
     allow(clippy::missing_const_for_thread_local)
@@ -14,6 +14,8 @@ mod jobs;
 
 #[cfg(feature = "acreplace")]
 pub mod acreplace;
+#[cfg(feature = "cave_system_generator")]
+pub mod cave_system_generator;
 #[cfg(feature = "cellularnoise")]
 pub mod cellularnoise;
 #[cfg(feature = "dbpnoise")]
@@ -22,6 +24,8 @@ pub mod dbpnoise;
 pub mod dice;
 #[cfg(feature = "dmi")]
 pub mod dmi;
+#[cfg(feature = "ed25519")]
+pub mod ed25519;
 #[cfg(feature = "file")]
 pub mod file;
 #[cfg(feature = "git")]
@@ -52,6 +56,8 @@ pub mod sanitize;
 pub mod sound_len;
 #[cfg(feature = "sql")]
 pub mod sql;
+#[cfg(feature = "sqlite")]
+pub mod sqlite;
 #[cfg(feature = "time")]
 pub mod time;
 #[cfg(feature = "toml")]
