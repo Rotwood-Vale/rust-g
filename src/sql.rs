@@ -7,9 +7,8 @@ use mysql_async::{
 use once_cell::sync::Lazy;
 use serde::Deserialize;
 use serde_json::{Number, json, map::Map};
-use std::{error::Error, sync::atomic::AtomicU32};
 use std::{collections::HashMap, sync::atomic::AtomicUsize};
-
+use std::{error::Error, sync::atomic::AtomicU32};
 
 static RUNTIME: Lazy<tokio::runtime::Runtime> = Lazy::new(|| {
     tokio::runtime::Builder::new_multi_thread()
@@ -194,34 +193,25 @@ async fn do_query(
         None => return Ok(json!({"status": "offline"})),
     };
 
-    let result = tokio::time::timeout(
-        std::time::Duration::from_secs(timeout.into()),
-        async {
-            let mut conn = pool.get_conn().await?;
+    let result = tokio::time::timeout(std::time::Duration::from_secs(timeout.into()), async {
+        let mut conn = pool.get_conn().await?;
 
-            let mut query_result =
-                conn.exec_iter(query, params_from_json(params)).await?;
+        let mut query_result = conn.exec_iter(query, params_from_json(params)).await?;
 
-            let mut columns = Vec::new();
-            for col in query_result.columns_ref() {
-                columns.push(json!({
-                    "name": col.name_str(),
-                }));
-            }
+        let mut columns = Vec::new();
+        for col in query_result.columns_ref() {
+            columns.push(json!({
+                "name": col.name_str(),
+            }));
+        }
 
-            let affected = query_result.affected_rows();
-            let last_insert_id = query_result.last_insert_id();
+        let affected = query_result.affected_rows();
+        let last_insert_id = query_result.last_insert_id();
 
-            let raw_rows: Vec<mysql_async::Row> = query_result.collect().await?;
+        let raw_rows: Vec<mysql_async::Row> = query_result.collect().await?;
 
-            Ok::<_, Box<dyn Error + Send + Sync>>((
-                columns,
-                affected,
-                last_insert_id,
-                raw_rows,
-            ))
-        },
-    )
+        Ok::<_, Box<dyn Error + Send + Sync>>((columns, affected, last_insert_id, raw_rows))
+    })
     .await;
 
     let (columns, affected, last_insert_id, raw_rows) = match result {
